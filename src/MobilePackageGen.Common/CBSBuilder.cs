@@ -159,6 +159,17 @@ namespace MobilePackageGen
                         normalized = normalized.Replace(@"windows\sysarm32", @"windows\system32");
                     }
 
+                    // WOW macro expansion can point a package catalog at SysArm32\catroot.
+                    // The same package metadata can instead live in the shared servicing store.
+                    if (string.Equals(packageFile.Cabpath, "update.cat", StringComparison.OrdinalIgnoreCase) && !fileSystem.FileExists(normalized))
+                    {
+                        string servicingCatalog = Path.Combine(WindowsServicingPackagesFolderPath, $"{packageName}.cat");
+                        if (fileSystem.FileExists(servicingCatalog))
+                        {
+                            normalized = servicingCatalog;
+                        }
+                    }
+                    
                     CabinetFileInfo? cabinetFileInfo = null;
 
                     // If we end in bin, and the package is marked binary partition, this is a partition on one of the device disks, retrieve it
